@@ -1,0 +1,28 @@
+name: Sestavit NHL24 PC
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - name: Stahnout zdrojovy kod
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Nainstalovat nastroje
+        shell: pwsh
+        run: |
+          choco install -y cmake ninja llvm vulkan-sdk
+      - name: Sestavit emulator
+        shell: pwsh
+        run: powershell -ExecutionPolicy Bypass -File tools\build_nhlport.ps1 -DebugInfo
+      - name: Sestavit launcher
+        shell: pwsh
+        run: powershell -ExecutionPolicy Bypass -File launcher\build_launcher.ps1
+      - name: Nahrat vysledek ke stazeni
+        uses: actions/upload-artifact@v4
+        with:
+          name: NHL24-PC-muj-build
+          path: |
+            build/nhl24.exe
+            build/launcher.exe
